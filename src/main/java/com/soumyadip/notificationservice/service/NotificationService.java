@@ -14,12 +14,13 @@ public interface NotificationService {
 
     Page<NotificationResponse> getNotifications(
             Long userId,
-            Pageable pageable);
-
-    Page<NotificationResponse> getNotificationsByStatus(
-            Long userId,
             NotificationStatus status,
             Pageable pageable);
+
+//    Page<NotificationResponse> getNotificationsByStatus(
+//            Long userId,
+//            NotificationStatus status,
+//            Pageable pageable);
 
     UnreadCountResponse getUnreadCount(
             Long userId);
@@ -27,6 +28,6 @@ public interface NotificationService {
     void markAsRead(
             Long notificationId);
 
-    int markAllAsRead(
+    void markAllAsRead(
             Long userId);
 }

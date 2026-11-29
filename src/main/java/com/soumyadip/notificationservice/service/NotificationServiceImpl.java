@@ -73,32 +73,37 @@ public class NotificationServiceImpl
     @Override
     public Page<NotificationResponse> getNotifications(
             Long userId,
-            Pageable pageable) {
-
-        return notificationRepository
-                .findByUserId(
-                        userId,
-                        pageable
-                )
-                .map(
-                        notificationMapper::toResponse
-                );
-    }
-    @Override
-    public Page<NotificationResponse> getNotificationsByStatus(
-            Long userId,
             NotificationStatus status,
-            Pageable pageable){
-        return notificationRepository
-                .findByUserIdAndStatus(
-                        userId,
-                        status,
-                        pageable
-                )
-                .map(
-                        notificationMapper::toResponse
-                );
+            Pageable pageable) {
+        if(status == null){
+            return notificationRepository
+                    .findByUserId(
+                            userId,
+                            pageable
+                    )
+                    .map(
+                            notificationMapper::toResponse
+                    );
+        }
+        else{
+            return notificationRepository
+                    .findByUserIdAndStatus(
+                            userId,
+                            status,
+                            pageable
+                    )
+                    .map(
+                            notificationMapper::toResponse
+                    );
+        }
     }
+//    @Override
+//    public Page<NotificationResponse> getNotificationsByStatus(
+//            Long userId,
+//            NotificationStatus status,
+//            Pageable pageable){
+//
+//    }
 
     @Transactional
     @Override
@@ -117,10 +122,10 @@ public class NotificationServiceImpl
 //   then .save() inside transactional but still @Transactional because bulk update needs this.
     @Transactional
     @Override
-    public int markAllAsRead(
+    public void markAllAsRead(
             Long userId) {
 
-        return notificationRepository
+         notificationRepository
                 .markAllAsRead(
                         userId,
                         NotificationStatus.READ
