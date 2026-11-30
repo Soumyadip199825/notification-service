@@ -33,35 +33,8 @@ public class NotificationController {
                 .body(response);
     }
 
-//    @GetMapping("/users/{userId}")
-//    public ResponseEntity<Page<NotificationResponse>> getNotifications(
-//            @PathVariable Long userId,
-//            Pageable pageable) {
-//
-//        return ResponseEntity.ok(
-//                notificationService.getNotifications(
-//                        userId,
-//                        pageable
-//                )
-//        );
-//    }
-
-//    @GetMapping("/users/{userId}/status")
-//    public ResponseEntity<Page<NotificationResponse>>
-//    getNotificationsByStatus(
-//            @PathVariable Long userId,
-//            @RequestParam NotificationStatus status,
-//            Pageable pageable) {
-//
-//        return ResponseEntity.ok(
-//                notificationService.getNotificationsByStatus(
-//                        userId,
-//                        status,
-//                        pageable
-//                )
-//        );
-//    }
-
+//  without status: GET /users/1?page=0&size=10
+//  with status: GET /users/1?status=UNREAD&page=0&size=10
     @GetMapping("/users/{userId}")
     public ResponseEntity<Page<NotificationResponse>>
     getNotifications(
