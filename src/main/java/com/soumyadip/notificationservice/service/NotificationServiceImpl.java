@@ -111,9 +111,10 @@ public class NotificationServiceImpl
             Long notificationId){
         Notification notification = notificationRepository
                 .findById(notificationId)
-                .orElseThrow(() -> new NotificationNotFoundException(
-                        notificationId
-                ));
+                .orElse(null);
+//        .orElseThrow(() -> new NotificationNotFoundException(
+//                notificationId
+//        ));
 //      @Transactional applies dirty checking and hence persisted entity is updated without .save().
         notification.setStatus(NotificationStatus.READ);
     }

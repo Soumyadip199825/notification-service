@@ -7,7 +7,7 @@ import lombok.Data;
 @Builder
 @Data
 @Entity
-@Table(name = "usersequence")
+@Table(name = "user_sequence")
 public class UserSequence {
     @Id
     private Long userId;
