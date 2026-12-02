@@ -9,7 +9,10 @@ import com.soumyadip.notificationservice.enums.NotificationStatus;
 import com.soumyadip.notificationservice.mapper.NotificationMapper;
 import com.soumyadip.notificationservice.repository.NotificationRepository;
 import com.soumyadip.notificationservice.repository.UserSequenceRepository;
-import jakarta.transaction.Transactional;
+import com.zaxxer.hikari.util.FastList;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +31,9 @@ public class NotificationServiceImpl
     private final UserSequenceRepository userSequenceRepository;
 
     private final NotificationMapper notificationMapper;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
     public UnreadCountResponse getUnreadCount(
@@ -97,13 +103,7 @@ public class NotificationServiceImpl
                     );
         }
     }
-//    @Override
-//    public Page<NotificationResponse> getNotificationsByStatus(
-//            Long userId,
-//            NotificationStatus status,
-//            Pageable pageable){
-//
-//    }
+
 
     @Transactional
     @Override
@@ -143,9 +143,14 @@ public class NotificationServiceImpl
                                     .userId(userId)
                                     .nextSequence(1L)
                                     .build();
-                            userSequenceRepository.save(newUserSequence);
-                            return newUserSequence;
+                            return userSequenceRepository.save(newUserSequence);
+//                            this below is returning a detached object and hence this ambiguity.
+//                            return newUserSequence;
                         });
+
+        System.out.println(
+                entityManager.contains(userSequence)
+        );
 
         Long nextSequence =
                 userSequence.getNextSequence();
