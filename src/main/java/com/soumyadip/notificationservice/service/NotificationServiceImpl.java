@@ -6,6 +6,7 @@ import com.soumyadip.notificationservice.dto.UnreadCountResponse;
 import com.soumyadip.notificationservice.entity.Notification;
 import com.soumyadip.notificationservice.entity.UserSequence;
 import com.soumyadip.notificationservice.enums.NotificationStatus;
+import com.soumyadip.notificationservice.exception.NotificationNotFoundException;
 import com.soumyadip.notificationservice.mapper.NotificationMapper;
 import com.soumyadip.notificationservice.repository.NotificationRepository;
 import com.soumyadip.notificationservice.repository.UserSequenceRepository;
@@ -111,10 +112,10 @@ public class NotificationServiceImpl
             Long notificationId){
         Notification notification = notificationRepository
                 .findById(notificationId)
-                .orElse(null);
-//        .orElseThrow(() -> new NotificationNotFoundException(
-//                notificationId
-//        ));
+//                .orElse(null);
+        .orElseThrow(() -> new NotificationNotFoundException(
+                notificationId
+        ));
 //      @Transactional applies dirty checking and hence persisted entity is updated without .save().
         notification.setStatus(NotificationStatus.READ);
     }
@@ -144,7 +145,7 @@ public class NotificationServiceImpl
                                     .nextSequence(1L)
                                     .build();
                             return userSequenceRepository.save(newUserSequence);
-//                            this below is returning a detached object and hence this ambiguity.
+//                            this below return statement is returning a detached object and hence this ambiguity.
 //                            return newUserSequence;
                         });
 
