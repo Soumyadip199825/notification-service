@@ -13,9 +13,24 @@ import java.time.LocalDateTime;
 @Builder
 @Entity
 @Data
-@Table(name = "notifications")
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(
+        name = "notifications",
+        indexes = {
+
+                @Index(
+                        name = "idx_user_created",
+                        columnList = "user_id, created_at"
+                ),
+
+                @Index(
+                        name = "idx_user_status",
+                        columnList = "user_id, status"
+                )
+        }
+)
+
 public class Notification {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
