@@ -7,6 +7,7 @@ import com.soumyadip.notificationservice.dto.NotificationResponse;
 import com.soumyadip.notificationservice.dto.UnreadCountResponse;
 import com.soumyadip.notificationservice.enums.NotificationStatus;
 import com.soumyadip.notificationservice.service.NotificationService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,7 @@ public class NotificationController {
 
     @PostMapping
     public ResponseEntity<NotificationResponse> createNotification(
+            @Valid
             @RequestBody CreateNotificationRequest request) {
 
         NotificationResponse response =
