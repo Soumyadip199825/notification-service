@@ -2,6 +2,7 @@ package com.soumyadip.notificationservice.exception;
 
 import com.soumyadip.notificationservice.dto.ErrorResponse;
 import com.soumyadip.notificationservice.dto.ValidationErrorResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -22,6 +24,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse>
     handleNotificationNotFound(
             NotificationNotFoundException ex){
+
+        log.warn(
+                "Notification not found. id={}",
+                ex.getNotificationId()
+        );
 
         ErrorResponse response =
                 ErrorResponse.builder()
@@ -41,6 +48,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ValidationErrorResponse>
     handleValidationException(
             MethodArgumentNotValidException ex){
+
+        log.warn(
+                "Validation failed"
+        );
+
         Map<String,String> errors =
                 new HashMap<>();
 
@@ -69,6 +81,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse>
     handleGenericException(
             Exception ex){
+
+        log.error(
+                "Unexpected exception occurred",
+                ex
+        );
+
         ErrorResponse error = ErrorResponse
                 .builder()
                 .timestamp(LocalDateTime.now())

@@ -13,6 +13,7 @@ import com.soumyadip.notificationservice.repository.UserSequenceRepository;
 import com.zaxxer.hikari.util.FastList;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class NotificationServiceImpl
@@ -56,7 +59,16 @@ public class NotificationServiceImpl
     @Override
     public NotificationResponse createNotification(
             CreateNotificationRequest request) {
+        log.info(
+                "Creating notification for userId={}",
+                request.getUserId()
+        );
         long nextSequence = generateSequenceNumber(request.getUserId());
+        log.info(
+                "Generated sequenceNumber={} for userId={}",
+                nextSequence,
+                request.getUserId()
+        );
 
         Notification notification =
                 Notification.builder()
@@ -74,6 +86,11 @@ public class NotificationServiceImpl
                 notificationRepository.save(
                         notification
                 );
+        log.info(
+                "Notification created successfully. id={}, sequenceNumber={}",
+                saved.getId(),
+                saved.getSequenceNumber()
+        );
 
         return notificationMapper.toResponse(saved);
     }
@@ -105,11 +122,16 @@ public class NotificationServiceImpl
         }
     }
 
-
+//  here transactional is required since we are using dirty checking facility of Hibernate. If we explicitly
+//  do notificationRepository.save(notification), then there was no need.
     @Transactional
     @Override
     public void markAsRead(
             Long notificationId){
+        log.info(
+                "Marking notification as read. notificationId={}",
+                notificationId
+        );
         Notification notification = notificationRepository
                 .findById(notificationId)
 //                .orElse(null);
@@ -118,6 +140,10 @@ public class NotificationServiceImpl
         ));
 //      @Transactional applies dirty checking and hence persisted entity is updated without .save().
         notification.setStatus(NotificationStatus.READ);
+        log.info(
+                "Notification marked as read. notificationId={}",
+                notificationId
+        );
     }
 
 //   Though it is only one bulk update query therefore no two db updates unlike marAsRead(), where findById, and
@@ -127,11 +153,16 @@ public class NotificationServiceImpl
     public void markAllAsRead(
             Long userId) {
 
-         notificationRepository
+         int updatedRows = notificationRepository
                 .markAllAsRead(
                         userId,
                         NotificationStatus.READ
                 );
+        log.info(
+                "Marked {} notifications as read for userId={}",
+                updatedRows,
+                userId
+        );
     }
     Long generateSequenceNumber(Long userId){
         UserSequence userSequence =
@@ -155,6 +186,7 @@ public class NotificationServiceImpl
 
         Long nextSequence =
                 userSequence.getNextSequence();
+
 
 //        Due to dirty checking inside @Transactional, and userSequence already in persisted context hence no need of
 //        save().
