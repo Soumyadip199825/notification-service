@@ -15,21 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(
-        name = "notifications",
-        indexes = {
-
-                @Index(
-                        name = "idx_user_created",
-                        columnList = "user_id, created_at"
-                ),
-
-                @Index(
-                        name = "idx_user_status",
-                        columnList = "user_id, status"
-                )
-        }
-)
+@Table(name = "notifications")
 
 public class Notification {
     @Id
