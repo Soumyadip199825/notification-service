@@ -4,11 +4,13 @@ import com.soumyadip.notificationservice.dto.CreateNotificationRequest;
 import com.soumyadip.notificationservice.dto.NotificationResponse;
 import com.soumyadip.notificationservice.dto.UnreadCountResponse;
 import com.soumyadip.notificationservice.entity.Notification;
+import com.soumyadip.notificationservice.entity.UserNotificationStats;
 import com.soumyadip.notificationservice.entity.UserSequence;
 import com.soumyadip.notificationservice.enums.NotificationStatus;
 import com.soumyadip.notificationservice.exception.NotificationNotFoundException;
 import com.soumyadip.notificationservice.mapper.NotificationMapper;
 import com.soumyadip.notificationservice.repository.NotificationRepository;
+import com.soumyadip.notificationservice.repository.UserNotificationStatsRepository;
 import com.soumyadip.notificationservice.repository.UserSequenceRepository;
 import com.zaxxer.hikari.util.FastList;
 import jakarta.persistence.EntityManager;
@@ -34,6 +36,8 @@ public class NotificationServiceImpl
 
     private final UserSequenceRepository userSequenceRepository;
 
+    private final UserNotificationStatsRepository statsRepository;
+
     private final NotificationMapper notificationMapper;
 
     @PersistenceContext
@@ -43,12 +47,15 @@ public class NotificationServiceImpl
     public UnreadCountResponse getUnreadCount(
             Long userId) {
 
-        long unreadCount =
-                notificationRepository
-                        .countByUserIdAndStatus(
-                                userId,
-                                NotificationStatus.UNREAD
-                        );
+//        long unreadCount =
+//                notificationRepository
+//                        .countByUserIdAndStatus(
+//                                userId,
+//                                NotificationStatus.UNREAD
+//                        );
+        long unreadCount = statsRepository.findById(userId)
+                .map(UserNotificationStats::getUnreadCount)
+                .orElse(0L);
 
         return new UnreadCountResponse(
                 unreadCount
@@ -86,11 +93,22 @@ public class NotificationServiceImpl
                 notificationRepository.save(
                         notification
                 );
+
+//        If userId is new then make a record and build or else increase.
+        UserNotificationStats userNotificationStats = statsRepository.findById(request.getUserId())
+                .orElseGet(()->{
+                    UserNotificationStats newuserNotificationStats = UserNotificationStats.builder()
+                            .userId(request.getUserId())
+                            .unreadCount(0L).build();
+                    return statsRepository.save(newuserNotificationStats);
+                });
+        userNotificationStats.setUnreadCount(userNotificationStats.getUnreadCount()+1);
         log.info(
                 "Notification created successfully. id={}, sequenceNumber={}",
                 saved.getId(),
                 saved.getSequenceNumber()
         );
+
 
         return notificationMapper.toResponse(saved);
     }
@@ -140,6 +158,8 @@ public class NotificationServiceImpl
         ));
 //      @Transactional applies dirty checking and hence persisted entity is updated without .save().
         notification.setStatus(NotificationStatus.READ);
+//      Decrease unread count by 1.
+        statsRepository.decrementUnreadCount(notification.getUserId());
         log.info(
                 "Notification marked as read. notificationId={}",
                 notificationId
@@ -158,7 +178,9 @@ public class NotificationServiceImpl
                         userId,
                         NotificationStatus.READ
                 );
-        log.info(
+//       Making unread count reset to 0.
+         statsRepository.resetUnreadCount(userId);
+         log.info(
                 "Marked {} notifications as read for userId={}",
                 updatedRows,
                 userId
