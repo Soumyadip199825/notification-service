@@ -7,6 +7,7 @@ import com.soumyadip.notificationservice.dto.NotificationResponse;
 import com.soumyadip.notificationservice.dto.UnreadCountResponse;
 import com.soumyadip.notificationservice.enums.NotificationStatus;
 import com.soumyadip.notificationservice.service.NotificationService;
+import com.soumyadip.notificationservice.service.RedisService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,6 +22,21 @@ import org.springframework.web.bind.annotation.*;
 public class NotificationController {
 
     private final NotificationService notificationService;
+    private final RedisService redisService;
+
+    @GetMapping("/redis-test")
+    public String redisTest() {
+
+        redisService.saveValue(
+                "test",
+                "hello"
+        );
+
+        return (String)
+                redisService.getValue(
+                        "test"
+                );
+    }
 
     @PostMapping
     public ResponseEntity<NotificationResponse> createNotification(

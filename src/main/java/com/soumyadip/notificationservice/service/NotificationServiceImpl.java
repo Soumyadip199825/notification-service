@@ -40,6 +40,8 @@ public class NotificationServiceImpl
 
     private final NotificationMapper notificationMapper;
 
+    private final RedisService redisService;
+
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -53,9 +55,25 @@ public class NotificationServiceImpl
 //                                userId,
 //                                NotificationStatus.UNREAD
 //                        );
+        String key = "unread:" + userId;
+
+        Object getCachedCount =
+                redisService.getValue(key);
+        String cachedCount = (getCachedCount!=null)?getCachedCount.toString():null;
+        if(cachedCount!=null){
+            log.info("UserId: {} found in cache",
+                    userId);
+            return new UnreadCountResponse(
+                    Long.parseLong(cachedCount)
+            );
+        }
+        log.info("UserId: {} not found in cache",
+                userId);
+//        Store unread count separately in a table.
         long unreadCount = statsRepository.findById(userId)
                 .map(UserNotificationStats::getUnreadCount)
                 .orElse(0L);
+        redisService.saveValue(String.valueOf(userId), String.valueOf(unreadCount));
 
         return new UnreadCountResponse(
                 unreadCount

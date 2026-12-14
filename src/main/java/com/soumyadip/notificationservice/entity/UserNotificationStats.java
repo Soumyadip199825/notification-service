@@ -1,12 +1,13 @@
 package com.soumyadip.notificationservice.entity;
 
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 
 @Data
 @Entity
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "user_notification_stats")
 public class UserNotificationStats {
 
