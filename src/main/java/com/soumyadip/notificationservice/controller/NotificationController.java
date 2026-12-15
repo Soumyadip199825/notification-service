@@ -25,14 +25,14 @@ public class NotificationController {
     private final RedisService redisService;
 
     @GetMapping("/redis-test")
-    public String redisTest() {
+    public Long redisTest() {
 
         redisService.saveValue(
                 1L,
                 20L
         );
 
-        return (String)
+        return
                 redisService.getValue(
                         1L
                 );

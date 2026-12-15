@@ -55,18 +55,19 @@ public class NotificationServiceImpl
 //                                userId,
 //                                NotificationStatus.UNREAD
 //                        );
-
-        String cachedCount =
+//        If present in cache return from cache.
+        Long cachedCount =
                 redisService.getValue(userId);
         if(cachedCount!=null){
             return new UnreadCountResponse(
-                    Long.parseLong(cachedCount)
+                    cachedCount
             );
         }
-//        Store unread count separately in a table.
+//        Store unread count separately in a table. If redis is absent take from db
         long unreadCount = statsRepository.findById(userId)
                 .map(UserNotificationStats::getUnreadCount)
                 .orElse(0L);
+//        After retrieving from db, store it in cache.
         redisService.saveValue(userId, unreadCount);
 
         return new UnreadCountResponse(
@@ -101,28 +102,30 @@ public class NotificationServiceImpl
                         .build();
 
 //        Notification object is not in persisted context since a new object is created, hence save().
-        Notification saved =
+        Notification savedNotification =
                 notificationRepository.save(
                         notification
                 );
 
+
 //        If userId is new then make a record and build or else increase.
-        UserNotificationStats userNotificationStats = statsRepository.findById(request.getUserId())
+        UserNotificationStats userNotificationStats = statsRepository.findById(savedNotification.getUserId())
                 .orElseGet(()->{
                     UserNotificationStats newuserNotificationStats = UserNotificationStats.builder()
-                            .userId(request.getUserId())
+                            .userId(savedNotification.getUserId())
                             .unreadCount(0L).build();
                     return statsRepository.save(newuserNotificationStats);
                 });
         userNotificationStats.setUnreadCount(userNotificationStats.getUnreadCount()+1);
         log.info(
                 "Notification created successfully. id={}, sequenceNumber={}",
-                saved.getId(),
-                saved.getSequenceNumber()
+                savedNotification.getId(),
+                savedNotification.getSequenceNumber()
         );
 
-
-        return notificationMapper.toResponse(saved);
+//        delete on update for redis
+        invalidateUnreadCountCache(savedNotification.getUserId());
+        return notificationMapper.toResponse(savedNotification);
     }
     @Override
     public Page<NotificationResponse> getNotifications(
@@ -168,6 +171,9 @@ public class NotificationServiceImpl
         .orElseThrow(() -> new NotificationNotFoundException(
                 notificationId
         ));
+        if(notification.getStatus().equals(NotificationStatus.READ)){
+            return;
+        }
 //      @Transactional applies dirty checking and hence persisted entity is updated without .save().
         notification.setStatus(NotificationStatus.READ);
 //      Decrease unread count by 1.
@@ -176,6 +182,8 @@ public class NotificationServiceImpl
                 "Notification marked as read. notificationId={}",
                 notificationId
         );
+//        delete on update
+        invalidateUnreadCountCache(notification.getUserId());
     }
 
 //   Though it is only one bulk update query therefore no two db updates unlike marAsRead(), where findById, and
@@ -197,6 +205,8 @@ public class NotificationServiceImpl
                 updatedRows,
                 userId
         );
+//         delete on update
+        invalidateUnreadCountCache(userId);
     }
     Long generateSequenceNumber(Long userId){
         UserSequence userSequence =
@@ -228,6 +238,12 @@ public class NotificationServiceImpl
                 nextSequence + 1
         );
         return nextSequence;
+    }
+
+    private void invalidateUnreadCountCache(
+            Long userId) {
+
+        redisService.delete(userId);
     }
 
 }
