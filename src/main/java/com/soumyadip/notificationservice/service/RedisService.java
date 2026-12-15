@@ -55,7 +55,7 @@ public class RedisService {
             stringRedisTemplate.delete(generateKey(userId));
         }
         catch(Exception ex){
-            log.error("Redis unavailable. Unable to delete key for userId={}", userId);
+            log.error("Redis unavailable. Unable to delete key for userId={}", userId, ex);
         }
     }
     String generateKey(Long userId){

@@ -171,6 +171,10 @@ public class NotificationServiceImpl
         .orElseThrow(() -> new NotificationNotFoundException(
                 notificationId
         ));
+
+//        If the notification is already READ, and user is again trying to read a particular notification,
+//        there is no need to update the db neither decrease unread count, because then for multiple reads
+//        of a single notification the unread counter will decrease every time.
         if(notification.getStatus().equals(NotificationStatus.READ)){
             return;
         }
