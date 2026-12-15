@@ -28,13 +28,13 @@ public class NotificationController {
     public String redisTest() {
 
         redisService.saveValue(
-                "test",
-                "hello"
+                1L,
+                20L
         );
 
         return (String)
                 redisService.getValue(
-                        "test"
+                        1L
                 );
     }
 
