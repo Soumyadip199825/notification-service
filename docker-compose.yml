@@ -24,5 +24,11 @@
       ports:
         - "6379:6379"
 
+    kafka:
+      image: apache/kafka:4.4.0
+      container_name: notification-kafka
+      ports:
+        - "9092:9092"
+
   volumes:
     postgres_data:
