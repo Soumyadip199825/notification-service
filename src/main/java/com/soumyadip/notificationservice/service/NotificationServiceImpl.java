@@ -1,15 +1,18 @@
 package com.soumyadip.notificationservice.service;
 
 import com.soumyadip.notificationservice.dto.CreateNotificationRequest;
+import com.soumyadip.notificationservice.dto.NotificationEvent;
 import com.soumyadip.notificationservice.dto.NotificationResponse;
 import com.soumyadip.notificationservice.dto.UnreadCountResponse;
 import com.soumyadip.notificationservice.entity.Notification;
+import com.soumyadip.notificationservice.entity.ProcessedEvent;
 import com.soumyadip.notificationservice.entity.UserNotificationStats;
 import com.soumyadip.notificationservice.entity.UserSequence;
 import com.soumyadip.notificationservice.enums.NotificationStatus;
 import com.soumyadip.notificationservice.exception.NotificationNotFoundException;
 import com.soumyadip.notificationservice.mapper.NotificationMapper;
 import com.soumyadip.notificationservice.repository.NotificationRepository;
+import com.soumyadip.notificationservice.repository.ProcessedEventRepository;
 import com.soumyadip.notificationservice.repository.UserNotificationStatsRepository;
 import com.soumyadip.notificationservice.repository.UserSequenceRepository;
 import com.zaxxer.hikari.util.FastList;
@@ -29,6 +32,7 @@ import java.util.Optional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+
 public class NotificationServiceImpl
         implements NotificationService {
 
@@ -44,6 +48,31 @@ public class NotificationServiceImpl
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    private final ProcessedEventRepository processedEventRepository;
+
+    @Override
+    @Transactional
+    public void processNotificationEvent(NotificationEvent event) {
+
+        int inserted = processedEventRepository
+                .insertIfAbsent(event.eventId());
+
+        if (inserted == 0) {
+            log.info("Skipping duplicate event: {}", event.eventId());
+            return;
+        }
+
+        CreateNotificationRequest request =
+                CreateNotificationRequest.builder()
+                        .userId(event.userId())
+                        .eventType(event.eventType())
+                        .title(event.title())
+                        .message(event.message())
+                        .build();
+
+        createNotification(request);
+    }
 
     @Override
     public UnreadCountResponse getUnreadCount(
@@ -83,17 +112,17 @@ public class NotificationServiceImpl
                 "Creating notification for userId={}",
                 request.getUserId()
         );
-        long nextSequence = generateSequenceNumber(request.getUserId());
+        long currentSequence = generateSequenceNumber(request.getUserId());
         log.info(
                 "Generated sequenceNumber={} for userId={}",
-                nextSequence,
+                currentSequence,
                 request.getUserId()
         );
 
         Notification notification =
                 Notification.builder()
                         .userId(request.getUserId())
-                        .sequenceNumber(nextSequence)
+                        .sequenceNumber(currentSequence)
                         .eventType(request.getEventType())
                         .title(request.getTitle())
                         .message(request.getMessage())
@@ -232,16 +261,16 @@ public class NotificationServiceImpl
                 entityManager.contains(userSequence)
         );
 
-        Long nextSequence =
+        Long currentSequence =
                 userSequence.getNextSequence();
 
 
 //        Due to dirty checking inside @Transactional, and userSequence already in persisted context hence no need of
 //        save().
         userSequence.setNextSequence(
-                nextSequence + 1
+                currentSequence + 1
         );
-        return nextSequence;
+        return currentSequence;
     }
 
     private void invalidateUnreadCountCache(

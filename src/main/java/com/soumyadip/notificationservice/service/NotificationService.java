@@ -1,6 +1,7 @@
 package com.soumyadip.notificationservice.service;
 
 import com.soumyadip.notificationservice.dto.CreateNotificationRequest;
+import com.soumyadip.notificationservice.dto.NotificationEvent;
 import com.soumyadip.notificationservice.dto.NotificationResponse;
 import com.soumyadip.notificationservice.dto.UnreadCountResponse;
 import com.soumyadip.notificationservice.enums.NotificationStatus;
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface NotificationService {
+    void processNotificationEvent(NotificationEvent event);
 
     NotificationResponse createNotification(
             CreateNotificationRequest request);
@@ -16,11 +18,6 @@ public interface NotificationService {
             Long userId,
             NotificationStatus status,
             Pageable pageable);
-
-//    Page<NotificationResponse> getNotificationsByStatus(
-//            Long userId,
-//            NotificationStatus status,
-//            Pageable pageable);
 
     UnreadCountResponse getUnreadCount(
             Long userId);

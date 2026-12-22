@@ -3,12 +3,14 @@ package com.soumyadip.notificationservice.dto;
 import com.soumyadip.notificationservice.enums.NotificationType;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@Builder
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
+//@NoArgsConstructor
+//@AllArgsConstructor
 public class CreateNotificationRequest {
 
     @NotNull
