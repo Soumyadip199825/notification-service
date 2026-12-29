@@ -9,7 +9,9 @@ import com.soumyadip.notificationservice.entity.ProcessedEvent;
 import com.soumyadip.notificationservice.entity.UserNotificationStats;
 import com.soumyadip.notificationservice.entity.UserSequence;
 import com.soumyadip.notificationservice.enums.NotificationStatus;
+import com.soumyadip.notificationservice.exception.InvalidNotificationException;
 import com.soumyadip.notificationservice.exception.NotificationNotFoundException;
+import com.soumyadip.notificationservice.exception.RetryableNotificationException;
 import com.soumyadip.notificationservice.mapper.NotificationMapper;
 import com.soumyadip.notificationservice.repository.NotificationRepository;
 import com.soumyadip.notificationservice.repository.ProcessedEventRepository;
@@ -61,6 +63,26 @@ public class NotificationServiceImpl
         if (inserted == 0) {
             log.info("Skipping duplicate event: {}", event.eventId());
             return;
+        }
+
+        // Test 1: Retryable exception
+        if ("E_RETRY_001".equals(event.eventId())) {
+
+            log.error("Retryable failure for event {}", event.eventId());
+
+            throw new RetryableNotificationException(
+                    "Simulated temporary failure"
+            );
+        }
+
+        // Test 2: Non-retryable exception
+        if ("E_INVALID_001".equals(event.eventId())) {
+
+            log.error("Non-retryable failure for event {}", event.eventId());
+
+            throw new InvalidNotificationException(
+                    "Simulated permanent failure"
+            );
         }
 
         CreateNotificationRequest request =

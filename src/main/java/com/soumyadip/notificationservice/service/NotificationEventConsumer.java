@@ -29,13 +29,13 @@ public class NotificationEventConsumer {
                         json,
                         NotificationEvent.class
                 );
-        notificationService.processNotificationEvent(event);
-
         log.info(
                 "Received eventId={}, userId={}, type={}",
                 event.eventId(),
                 event.userId(),
                 event.eventType()
         );
+        notificationService.processNotificationEvent(event);
+
     }
 }
